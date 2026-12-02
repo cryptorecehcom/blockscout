@@ -28,7 +28,15 @@ jobs:
           context: .
           file: ./docker/Dockerfile
           push: true
+          platforms: linux/amd64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: ghcr.io/cryptorecehcom/blockscout:${{ inputs.version }}
           build-args: |
+            DECODE_NOT_A_CONTRACT_CALLS=false
+            MIXPANEL_URL=
+            MIXPANEL_TOKEN=
+            AMPLITUDE_URL=
+            AMPLITUDE_API_KEY=
             BLOCKSCOUT_VERSION=v${{ inputs.version }}
             RELEASE_VERSION=${{ inputs.version }}
