@@ -1,0 +1,35 @@
+name: Build Blockscout frontend image
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Tag frontend, contoh v2.13.1'
+        required: true
+        default: 'v2.13.1'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: blockscout/frontend
+          ref: ${{ inputs.version }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          tags: ghcr.io/cryptorecehcom/frontend:${{ inputs.version }}
+          build-args: |
+            GIT_TAG=${{ inputs.version }}
